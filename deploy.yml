@@ -1,0 +1,38 @@
+- hosts: web
+  become: yes
+
+  tasks:
+    - name: Installer dépendances
+      apt:
+        name:
+          - git
+          - build-essential
+          - docker.io
+          - docker-compose
+        state: present
+        update_cache: yes
+
+    - name: Démarrer Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+
+    - name: Cloner le repo
+      git:
+        repo: https://github.com/M-F-7/c1.git
+        dest: /root/app/c1/
+
+    - name: Copier le fichier .env
+      copy:
+        src: .env          # chemin local
+        dest: /root/app/c1/srcs/.env       # chemin sur le serveur
+        owner: root
+        group: root
+        mode: '0600'
+
+    - name: Lancer make
+      command: make
+      args:
+        chdir: /root/app/c1/
