@@ -1,8 +1,8 @@
 - hosts: web
-  become: yes
+  become: yes #sudo privilege
 
   tasks:
-    - name: Installer dépendances
+    - name: Dep install
       apt:
         name:
           - git
@@ -12,22 +12,22 @@
         state: present
         update_cache: yes
 
-    - name: Démarrer Docker
+    - name: Start Docker
       service:
         name: docker
         state: started
         enabled: yes
 
 
-    - name: Cloner le repo
+    - name: Clone repo
       git:
         repo: https://github.com/M-F-7/c1.git
         dest: /root/app/c1/
 
-    - name: Copier le fichier .env
+    - name: Import .env file from local
       copy:
-        src: .env          # chemin local
-        dest: /root/app/c1/srcs/.env       # chemin sur le serveur
+        src: .env          # local path
+        dest: /root/app/c1/srcs/.env       # remote path
         owner: root
         group: root
         mode: '0600'
